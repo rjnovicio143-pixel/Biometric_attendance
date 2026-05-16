@@ -1,0 +1,118 @@
+.records-page {
+  padding: 20px;
+  color: white;
+}
+
+.records-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 30px;
+}
+
+.header-actions {
+  display: flex;
+  gap: 15px;
+}
+
+.search-bar {
+  background: #111;
+  border: 1px solid #333;
+  padding: 10px 15px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 300px;
+}
+
+.search-bar input {
+  background: transparent;
+  border: none;
+  color: white;
+  outline: none;
+  width: 100%;
+}
+
+.clear-all-btn {
+  background: rgba(255, 77, 77, 0.1);
+  border: 1px solid #ff4d4d;
+  color: #ff4d4d;
+  padding: 10px 15px;
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  transition: 0.3s;
+}
+
+.clear-all-btn:hover {
+  background: #ff4d4d;
+  color: white;
+}
+
+.table-container {
+  background: #111;
+  border-radius: 15px;
+  overflow: hidden;
+  border: 1px solid #222;
+}
+
+.records-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.records-table th {
+  background: #1a1a1a;
+  padding: 15px 20px;
+  text-align: left;
+  color: #888;
+  font-size: 0.8rem;
+  letter-spacing: 1px;
+}
+
+.records-table td {
+  padding: 15px 20px;
+  border-bottom: 1px solid #222;
+}
+
+.id-cell { color: #00BFFF; font-weight: bold; }
+
+.status-pill {
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.7rem;
+  font-weight: bold;
+}
+
+.status-pill.in { background: rgba(0, 191, 255, 0.2); color: #00BFFF; }
+.status-pill.out { background: rgba(255, 165, 0, 0.2); color: orange; }
+
+.actions-cell { display: flex; gap: 8px; }
+
+.actions-cell button {
+  padding: 7px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.edit-btn { background: #333; color: #aaa; }
+.delete-btn { background: rgba(255, 77, 77, 0.1); color: #ff4d4d; }
+.save-btn { background: #00BFFF; color: #000; }
+
+.edit-btn:hover { background: #444; color: white; }
+.delete-btn:hover { background: #ff4d4d; color: white; }
+
+.edit-input {
+  background: #000;
+  border: 1px solid #00BFFF;
+  color: white;
+  padding: 5px 10px;
+  border-radius: 5px;
+  width: 100%;
+}

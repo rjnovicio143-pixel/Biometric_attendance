@@ -1,0 +1,109 @@
+.enroll-page {
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 30px;
+  width: 100%;
+}
+
+.enroll-container {
+  background: #181818;
+  width: 100%;
+  max-width: 600px;
+  padding: 40px;
+  border-radius: 20px;
+}
+
+.enroll-header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.enroll-header h2 { font-size: 2rem; margin-bottom: 10px; }
+.enroll-header p { color: #666; font-size: 0.9rem; }
+
+.enroll-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.input-group label {
+  color: #888;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.input-group input {
+  background: #0c0c0c;
+  border: 1px solid #333;
+  padding: 15px;
+  border-radius: 10px;
+  color: white;
+  font-size: 1rem;
+  outline: none;
+  transition: 0.3s;
+}
+
+.input-group input:focus {
+  border-color: #00BFFF;
+  box-shadow: 0 0 10px rgba(0, 191, 255, 0.2);
+}
+
+.enroll-btn {
+  background: #00BFFF;
+  color: #000;
+  padding: 18px;
+  border: none;
+  border-radius: 12px;
+  font-weight: bold;
+  font-size: 1rem;
+  cursor: pointer;
+  margin-top: 10px;
+  transition: 0.3s;
+}
+
+.enroll-btn:hover { background: #00e5ff; transform: translateY(-2px); }
+
+.enroll-btn.scanning {
+  background: #333;
+  color: #888;
+  cursor: not-allowed;
+  animation: pulse 1.5s infinite;
+}
+
+.status-msg {
+  text-align: center;
+  padding: 15px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.status-msg.wait { background: rgba(0, 191, 255, 0.1); color: #00BFFF; }
+.status-msg.success { background: rgba(40, 167, 69, 0.1); color: #28a745; }
+
+.instruction-box {
+  background: #181818;
+  padding: 25px;
+  border-radius: 15px;
+  max-width: 600px;
+  width: 100%;
+}
+
+.instruction-box h3 { color: #00BFFF; font-size: 1rem; margin-bottom: 15px; }
+.instruction-box ul { list-style: none; padding: 0; }
+.instruction-box li { color: #888; margin-bottom: 10px; font-size: 0.9rem; }
+
+@keyframes pulse {
+  0% { opacity: 1; }
+  50% { opacity: 0.5; }
+  100% { opacity: 1; }
+}

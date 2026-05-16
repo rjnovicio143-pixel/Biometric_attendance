@@ -1,0 +1,14 @@
+/* src/index.css */
+:root {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  margin: 0;
+  display: block; /* I-disable ang default flex sa Vite */
+  place-items: unset; /* I-disable ang centering */
+  min-width: 100vw;
+  min-height: 100vh;
+  background-color: #0c0c0c;
+}
