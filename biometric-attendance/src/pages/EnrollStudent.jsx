@@ -1,137 +1,126 @@
-import { useState, useEffect } from 'react';
-import { db } from '../firebase'; // Import 'db' subay sa inyong firebase.js
-import { ref, set, onValue } from 'firebase/database';
+import { useState } from 'react';
 import '../styles/EnrollStudent.css';
 
+const AIO_USERNAME = 'Clar13';
+const AIO_KEY = 'aio_MvFE03dZ3cm0jLy0wEhiaNHpVmTA';
+
 const EnrollStudent = () => {
-  const [studentData, setStudentData] = useState({ name: '', section: '' });
-  const [isScanning, setIsScanning] = useState(false);
+
+  const [studentData, setStudentData] = useState({
+    name: '',
+    section: ''
+  });
+
   const [message, setMessage] = useState('');
-  const [statusType, setStatusType] = useState('wait'); // Dynamic styling para sa error/success
 
-  useEffect(() => {
-    const enrollmentRef = ref(db, 'enrollment_status');
+  const sendFeed = async (feed, value) => {
 
-    // Kanunay mag-paminaw sa kausaban sa RTDB
-    const unsubscribe = onValue(enrollmentRef, (snapshot) => {
-      const data = snapshot.val();
-      if (!data) return;
+    await fetch(
+      `https://io.adafruit.com/api/v2/${AIO_USERNAME}/feeds/${feed}/data`,
+      {
+        method: 'POST',
 
-      // Kung human na og scan ang hardware, ibalik kini sa 'IDLE' sa ESP8266
-      if (data.command === 'IDLE') {
-        setIsScanning((currentlyScanning) => {
-          // Kung gikan kini sa aktwal nga scanning status
-          if (currentlyScanning) {
-            if (data.studentID && data.studentID !== "") {
-              // SUCCESS: Naay nakuha nga ID gikan sa hardware ug na-save na sa Firestore sa Arduino side
-              setStatusType('success');
-              setMessage(`✅ Enrollment Successful! Saved with Fingerprint ID: ${data.studentID}`);
-              
-              // I-clear ang input fields human sa malampusong enrollment
-              setStudentData({ name: '', section: '' });
-            } else {
-              // FAILED / TIMEOUT: Gibalik sa IDLE sa hardware apan walay sulod ang studentID
-              setStatusType('error');
-              setMessage('❌ Enrollment Failed: Timeout or fingerprints did not match.');
-            }
+        headers: {
+          'Content-Type': 'application/json',
+          'X-AIO-Key': AIO_KEY
+        },
 
-            // Awtomatiko nga pawalaon ang pop-up status message human ang 7 ka segundo
-            setTimeout(() => {
-              setMessage('');
-            }, 7000);
-          }
-          return false; // I-set og balik ang isScanning ngadto sa false aron ma-activate ang button
-        });
+        body: JSON.stringify({
+          value: value
+        })
       }
-    });
+    );
+  };
 
-    return () => unsubscribe();
-  }, []); // Gi-clear ang dependency array aron kausa ra mo-connect ang database listener ug malikayan ang lag
+  const handleEnroll = async () => {
 
-  const handleEnroll = () => {
-    if (!studentData.name || !studentData.section) {
-      alert("Please enter the student's Name and Section.");
+    if (
+      !studentData.name ||
+      !studentData.section
+    ) {
+
+      alert(
+        'Please complete all fields.'
+      );
+
       return;
     }
 
-    setIsScanning(true);
-    setStatusType('wait');
-    setMessage('📡 Connected! Please place your finger on the biometric sensor now...');
+    try {
 
-    const enrollmentRef = ref(db, 'enrollment_status');
+      setMessage(
+        'Sending enrollment command...'
+      );
 
-    // Mosulat sa REALTIME DATABASE aron i-trigger ang hardware instant command
-    set(enrollmentRef, {
-      command: 'SCAN',
-      tempName: studentData.name,
-      tempSection: studentData.section,
-      studentID: "",
-      timestamp: Date.now()
-    }).catch((err) => {
-      console.error("RTDB Error:", err);
-      setStatusType('error');
-      setMessage('❌ Failed to trigger device. Please check database configuration.');
-      setIsScanning(false);
-    });
+      await sendFeed(
+        'enroll-name',
+        studentData.name
+      );
+
+      await sendFeed(
+        'enroll-section',
+        studentData.section
+      );
+
+      await sendFeed(
+        'enroll-command',
+        'SCAN'
+      );
+
+      setMessage(
+        'Enrollment command sent!'
+      );
+
+    } catch (err) {
+
+      console.error(err);
+
+      setMessage(
+        'Failed to send command.'
+      );
+    }
   };
 
   return (
+
     <div className="enroll-page">
-      {/* Gi-update ngadto sa gold-border ug gold-text alang sa inyong interface design motif */}
-      <div className="enroll-container gold-border">
-        <div className="enroll-header">
-          <h2>Student <span className="gold-text">Enrollment</span></h2>
-          <p>Register a new student to the biometric system</p>
-        </div>
 
-        <div className="enroll-form">
-          <div className="input-group">
-            <label>Student Full Name</label>
-            <input 
-              type="text" 
-              placeholder="e.g. Juan Dela Cruz" 
-              value={studentData.name}
-              onChange={(e) => setStudentData({...studentData, name: e.target.value})}
-              disabled={isScanning}
-            />
-          </div>
+      <div className="enroll-container">
 
-          <div className="input-group">
-            <label>Section</label>
-            <input 
-              type="text" 
-              placeholder="e.g. BSIT-3A" 
-              value={studentData.section}
-              onChange={(e) => setStudentData({...studentData, section: e.target.value})}
-              disabled={isScanning}
-            />
-          </div>
+        <h2>Student Enrollment</h2>
 
-          <button 
-            className={`enroll-btn ${isScanning ? 'scanning' : ''}`}
-            onClick={handleEnroll}
-            disabled={isScanning}
-          >
-            {isScanning ? '⏳ WAITING FOR HARDWARE SCAN...' : '🚀 START ENROLLMENT'}
-          </button>
+        <input
+          type="text"
+          placeholder="Student Name"
+          value={studentData.name}
+          onChange={(e) =>
+            setStudentData({
+              ...studentData,
+              name: e.target.value
+            })
+          }
+        />
 
-          {message && (
-            <div className={`status-msg ${statusType}`}>
-              {message}
-            </div>
-          )}
-        </div>
+        <input
+          type="text"
+          placeholder="Section"
+          value={studentData.section}
+          onChange={(e) =>
+            setStudentData({
+              ...studentData,
+              section: e.target.value
+            })
+          }
+        />
+
+        <button onClick={handleEnroll}>
+          START ENROLLMENT
+        </button>
+
+        <p>{message}</p>
+
       </div>
 
-      <div className="instruction-box gold-border">
-        <h3>Biometric System Flow:</h3>
-        <ul>
-          <li>1. Input details and click <strong>Start Enrollment</strong>.</li>
-          <li>2. Realtime Database triggers the hardware instantly.</li>
-          <li>3. Student places their finger <strong>twice</strong> on the sensor for verification.</li>
-          <li>4. Arduino saves to Firestore, resets command to 'IDLE', and updates the website.</li>
-        </ul>
-      </div>
     </div>
   );
 };
