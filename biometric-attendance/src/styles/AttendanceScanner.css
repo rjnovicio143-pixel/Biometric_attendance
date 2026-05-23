@@ -1,0 +1,270 @@
+/* ==========================================================================
+   KAUGALINGON NGA STYLE RULES ALANG SA ATTENDANCE SCANNING TERMINAL
+   ========================================================================== */
+
+.scanner-container-page {
+  padding: 2rem;
+  color: #f0f6fc;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+.scanner-header-panel {
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+}
+
+.scanner-title-area h1 {
+  margin: 0 0 0.5rem 0;
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.scanner-title-area p {
+  margin: 0;
+  color: #8b949e;
+  font-size: 0.95rem;
+}
+
+.scanner-sky-text {
+  color: #38bdf8;
+  text-shadow: 0 0 12px rgba(56, 189, 248, 0.2);
+}
+
+.scanner-main-content-wrapper {
+  max-width: 850px;
+  margin: 0 auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* MODULAR WINDOW CARD LAYOUT */
+.scanner-card-window {
+  background-color: #11141a;
+  border-radius: 12px;
+  border: 1px solid rgba(56, 189, 248, 0.1) !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+  box-sizing: border-box;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.table-card-window {
+  gap: 0rem !important;
+}
+
+/* HIDDEN ENGINE INPUT */
+.scanner-hidden-input {
+  opacity: 0 !important;
+  position: absolute !important;
+  top: -9999px !important;
+  left: -9999px !important;
+}
+
+/* SELECTION CONTROLS */
+.scanner-control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.scanner-control-group label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #8b949e;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.scanner-control-group select {
+  background-color: #161b22;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #f0f6fc;
+  padding: 0.8rem 1rem;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  outline: none;
+  cursor: pointer;
+  width: 100%;
+  box-sizing: border-box;
+  transition: all 0.2s ease;
+}
+
+.scanner-control-group select:focus {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+}
+
+/* TERMINAL MONITOR BAR INDICATORS */
+.scanner-monitor-status-bar {
+  padding: 1rem;
+  border-radius: 10px;
+  text-align: center;
+  font-size: 0.9rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px dashed;
+  transition: all 0.3s ease;
+}
+
+.scanner-monitor-status-bar.active-ready {
+  background: rgba(56, 189, 248, 0.03);
+  border-color: #38bdf8;
+  color: #38bdf8;
+}
+
+.scanner-monitor-status-bar.locked {
+  background: rgba(255, 255, 255, 0.01);
+  border-color: #444d56;
+  color: #444d56;
+}
+
+.scanner-biometric-pulse {
+  animation: scannerPulseWave 2s infinite ease-in-out;
+}
+
+@keyframes scannerPulseWave {
+  0% { transform: scale(1); opacity: 0.6; }
+  50% { transform: scale(1.15); color: #e5a93b; opacity: 1; }
+  100% { transform: scale(1); opacity: 0.6; }
+}
+
+/* ALERT FEEDBACK NOTIFICATIONS */
+.scanner-status-banner-box {
+  padding: 1rem;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border: 1px solid;
+}
+
+.scanner-status-banner-box.success {
+  background: rgba(46, 164, 79, 0.1);
+  border-color: #2ea44f;
+  color: #2ea44f;
+}
+
+.scanner-status-banner-box.error {
+  background: rgba(248, 81, 73, 0.1);
+  border-color: #f85149;
+  color: #f85149;
+}
+
+/* FLEX AND TABLES MANAGEMENT */
+.scanner-table-header-flex {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.2rem;
+  width: 100%;
+}
+
+.scanner-table-header-flex h3 {
+  margin: 0;
+  color: #fff;
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.scanner-counter-tags-row {
+  display: flex;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+}
+
+.scanner-counter-tags-row span {
+  padding: 0.3rem 0.7rem;
+  border-radius: 20px;
+  font-weight: 600;
+}
+
+.tag-enrolled { background: #21262d; color: #8b949e; }
+.tag-present { background: rgba(46, 164, 79, 0.1); border: 1px solid #2ea44f; color: #2ea44f; }
+.tag-absent { background: rgba(248, 81, 73, 0.1); border: 1px solid #f85149; color: #f85149; }
+
+.scanner-table-responsive-scroll {
+  overflow-x: auto;
+  max-height: 400px;
+  width: 100%;
+}
+
+.scanner-terminal-grid-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.9rem;
+}
+
+.scanner-terminal-grid-table th {
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  color: #8b949e;
+  padding: 0.75rem 0.5rem;
+}
+
+.scanner-terminal-grid-table tbody tr {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+  color: #f0f6fc;
+  transition: background-color 0.2s ease;
+}
+
+.scanner-terminal-grid-table tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.02);
+}
+
+/* INDIVIDUAL TABLE BADGES & HIGHLIGHT CELLS */
+.scanner-empty-table-row {
+  padding: 2.5rem !important;
+  text-align: center;
+  color: #444d56;
+  font-style: italic;
+}
+
+.student-id-cell {
+  padding: 0.75rem 0.5rem;
+  font-family: monospace;
+  color: #38bdf8;
+  font-weight: 600;
+}
+
+.student-name-cell { padding: 0.75rem 0.5rem; font-weight: 500; }
+.student-section-cell { padding: 0.75rem 0.5rem; color: #8b949e; }
+.time-in-stamp-text { color: #2ea44f; font-weight: bold; }
+.time-out-stamp-text { color: #38bdf8; font-weight: bold; }
+.disabled-dash-text { color: #444d56; }
+
+.absent-badge-tag {
+  color: #f85149;
+  font-size: 0.8rem;
+  background: rgba(248, 81, 73, 0.08);
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.inside-badge-tag {
+  color: #e5a93b;
+  font-size: 0.8rem;
+  background: rgba(229, 169, 59, 0.08);
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  font-weight: 600;
+}

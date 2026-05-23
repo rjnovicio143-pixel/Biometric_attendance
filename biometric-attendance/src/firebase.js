@@ -1,10 +1,8 @@
 // Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
 import { getAnalytics } from "firebase/analytics";
-// I-import ang dugang nga mga serbisyo nga imong kinahanglan:
 import { getAuth } from "firebase/auth";
-import { getDatabase } from "firebase/database"; // Para sa Realtime Database
-import { getFirestore } from "firebase/firestore"; // Para sa Firestore (kung mao ni imong gamiton)
+import { getFirestore } from "firebase/firestore"; // Kani atong gamiton para sa students record
 
 // Your web app's Firebase configuration
 const firebaseConfig = {
@@ -24,7 +22,8 @@ const analytics = getAnalytics(app);
 
 // I-initialize ang mga serbisyo
 export const auth = getAuth(app);
-export const db = getDatabase(app); // Realtime Database
-export const firestore = getFirestore(app); // Firestore
+
+// GI-AYO: Gi-set nato ang 'db' ngadto sa getFirestore aron mosibo sa imong Records.jsx component
+export const db = getFirestore(app); 
 
 export default app;

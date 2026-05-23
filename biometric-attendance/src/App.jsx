@@ -8,6 +8,9 @@ import Header from './components/Header';
 import Dashboard from './pages/Dashboard';
 import EnrollStudent from './pages/EnrollStudent';
 import Records from './pages/Records';
+import ClassEnrollment from './pages/ClassEnrollment';
+import Subjects from './pages/Subjects'; // I-import ang imong Subjects page
+import AttendanceScanner from './pages/AttendanceScanner';
 import Login from './pages/Login'; // I-import ang imong Login page
 
 import './styles/App.css';
@@ -49,6 +52,9 @@ function App() {
                     <Route path="/dashboard" element={<Dashboard />} />
                     <Route path="/enroll" element={<EnrollStudent />} />
                     <Route path="/records" element={<Records />} />
+                    <Route path="/subjects" element={<Subjects />} />
+                    <Route path="/class-enrollment" element={<ClassEnrollment />} />
+                    <Route path="/attendance-scanner" element={<AttendanceScanner />} />
                   </Routes>
                 </main>
               </div>

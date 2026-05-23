@@ -1,82 +1,146 @@
 import { useState, useEffect } from 'react';
-import { db } from '../firebase';
-import { ref, onValue, remove, update } from 'firebase/database';
+import { db } from '../firebase'; 
+import { 
+  collection, 
+  onSnapshot, 
+  doc, 
+  deleteDoc, 
+  updateDoc,
+  writeBatch
+} from 'firebase/firestore';
 import { 
   UserCog, Trash2, Edit3, Save, X, Search, 
-  Fingerprint, ShieldAlert, RotateCcw 
+  Fingerprint, RotateCcw 
 } from 'lucide-react';
 import '../styles/Records.css';
+
+// ADAFRUIT CONFIGURATION CONSTANTS
+const AIO_USERNAME = 'Clar13';
+const AIO_KEY = 'aio_gfIW31GfWtkqTU39KIhY4t9SRs1i';
 
 const Records = () => {
   const [students, setStudents] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [editingId, setEditingId] = useState(null);
-  const [editData, setEditData] = useState({ Name: '', Section: '' });
+  const [editData, setEditData] = useState({ name: '', section: '' });
 
-  // 1. Fetch data gikan sa daily_attendance (base sa imong image structure)
+  // 1. Fetch data from Cloud Firestore 'students' collection (Real-time listener)
   useEffect(() => {
-    const attendanceRef = ref(db, 'daily_attendance');
-    const unsubscribe = onValue(attendanceRef, (snapshot) => {
-      const data = snapshot.val();
-      if (data) {
-        const list = Object.keys(data).map((key) => ({
-          id: key, // kani ang "ID_1", "ID_3", etc.
-          ...data[key],
-        }));
-        setStudents(list);
-      } else {
-        setStudents([]);
-      }
+    const studentsCollection = collection(db, 'students');
+    
+    const unsubscribe = onSnapshot(studentsCollection, (snapshot) => {
+      const list = snapshot.docs.map((doc) => ({
+        id: doc.id, 
+        ...doc.data(), 
+      }));
+      setStudents(list);
+    }, (error) => {
+      console.error("Firestore loading error: ", error);
     });
+
     return () => unsubscribe();
   }, []);
 
-  // 2. Delete One: Tangtangon ang Fingerprint sa Hardware ug Metadata sa DB
-  const deleteOne = (id) => {
-    const numericID = parseInt(id.replace('ID_', '')); // "ID_3" -> 3
+  // Helper function to dispatch operations directly to Adafruit IO Feeds
+  const sendAdafruitCommand = async (feed, value) => {
+    try {
+      // GI-AYO: Gidugangan og saktong backticks para sa API URL template literal
+      const response = await fetch(
+        `https://io.adafruit.com/api/v2/${AIO_USERNAME}/feeds/${feed}/data`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-AIO-Key': AIO_KEY
+          },
+          body: JSON.stringify({ value: String(value) }) 
+        }
+      );
 
-    if (window.confirm(`Sigurado ka nga tangtangon si ${id} lakip ang iyang fingerprint?`)) {
-      const statusRef = ref(db, 'enrollment_status');
-      
-      // I-send ang DELETE command sa hardware
-      update(statusRef, {
-        command: "DELETE",
-        targetID: numericID
-      }).then(() => {
-        // Tangtangon ang records sa Firebase
-        remove(ref(db, `daily_attendance/${id}`));
-        remove(ref(db, `current_status/${id}`));
-        alert(`Request Sent: Deleting Fingerprint #${numericID}`);
-      });
+      if (!response.ok) {
+        // GI-AYO: Gidugangan og backticks para sa Error throw literal
+        throw new Error(`Adafruit API HTTP error status: ${response.status}`);
+      }
+
+      // GI-AYO: Gidugangan og backticks para sa success log string literal
+      console.log(`[MQTT Success] Value "${value}" posted successfully to feed: ${feed}`);
+    } catch (err) {
+      // GI-AYO: Gidugangan og backticks para sa console error description literal
+      console.error(`Failed to send command to Adafruit feed [${feed}]:`, err);
     }
   };
 
-  // 3. Clear Entire Memory: Wiping everything
-  const clearEntireMemory = () => {
-    if (window.confirm("WARNING: Kining action makatangtang sa TANANG fingerprints sa sensor ug data sa database. Padayon?")) {
-      const statusRef = ref(db, 'enrollment_status');
-      
-      update(statusRef, { command: "CLEAR_ALL" }).then(() => {
-        remove(ref(db, 'daily_attendance'));
-        remove(ref(db, 'current_status'));
-        alert("System Reset Command Sent!");
-      });
+  // 2. Delete One: Clears the local hardware sensor template, wipes local EEPROM, and drops firestore document.
+  const deleteOne = async (id) => {
+    // GI-AYO: Gidugangan og backticks ang window.confirm aron dili mo-error ang string interpolation
+    if (window.confirm(`Sigurado ka nga tangtangon ang student ID #${id} lakip ang iyang fingerprint sa sensor?`)) {
+      try {
+        // Post deletion command to MQTT broker
+        await sendAdafruitCommand('delete-command', id);
+
+        // Clear the record from Firestore completely
+        const studentDocRef = doc(db, 'students', id);
+        await deleteDoc(studentDocRef);
+        
+        // GI-AYO: Gidugangan og backticks para sa alert message interpolation
+        alert(`Delete command sent to sensor and record ID #${id} removed from database!`);
+      } catch (err) {
+        console.error(err);
+        alert("Failed to delete the student document.");
+      }
     }
   };
 
-  // 4. Update Student Info
-  const handleUpdate = (id) => {
-    update(ref(db, `daily_attendance/${id}`), {
-      Name: editData.Name,
-      Section: editData.Section,
-    }).then(() => {
+  // 3. Clear Entire Memory: Full-scale system wipe out (Flag 99 dispatched to hardware)
+  const clearEntireMemory = async () => {
+    if (window.confirm("WARNING: Kining action makatangtang sa TANANG estudyante sa listahan UG sa sensor memory. Padayon?")) {
+      try {
+        // Fire flag value 99 into the delete-command feed to run sensor format loops
+        await sendAdafruitCommand('delete-command', '99');
+
+        // Clean out every record in the Firestore collection via Batch action
+        const batch = writeBatch(db);
+        students.forEach((student) => {
+          const docRef = doc(db, 'students', student.id);
+          batch.delete(docRef);
+        });
+        await batch.commit();
+        
+        alert("System Reset command sent to hardware and all database records cleared!");
+      } catch (err) {
+        console.error(err);
+        alert("Failed to clear database records.");
+      }
+    }
+  };
+
+  // 4. Update Student Info (Cloud Firestore + Microcontroller Sync)
+  const handleUpdate = async (id) => {
+    try {
+      // Step A: Update the document in Cloud Firestore
+      const studentDocRef = doc(db, 'students', id);
+      await updateDoc(studentDocRef, {
+        name: editData.name,
+        section: editData.section,
+      });
+
+      // Step B: Build string data payload (Format: "id|name|section")
+      // GI-AYO: Gisulod og saktong backticks ang payload constructor string literal
+      const rawUpdatePayload = `${id}|${editData.name.trim()}|${editData.section.trim()}`;
+
+      // Step C: Push the data payload directly to the microcontroller via Adafruit IO
+      await sendAdafruitCommand('update-command', rawUpdatePayload);
+
       setEditingId(null);
-      alert("Update successful!");
-    });
+      alert("Update synchronized successfully across database and hardware!");
+    } catch (err) {
+      console.error(err);
+      alert("Failed to update student data.");
+    }
   };
 
   const filteredStudents = students.filter((s) =>
-    s.Name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    s.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
     s.id.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
@@ -111,59 +175,61 @@ const Records = () => {
               <th><Fingerprint size={16} /> ID</th>
               <th>Full Name</th>
               <th>Section</th>
-              <th>Status</th>
               <th>Actions</th>
             </tr>
           </thead>
           <tbody>
-            {filteredStudents.map((student) => (
-              <tr key={student.id}>
-                <td className="id-cell">{student.id}</td>
-                <td>
-                  {editingId === student.id ? (
-                    <input 
-                      className="edit-input"
-                      value={editData.Name}
-                      onChange={(e) => setEditData({...editData, Name: e.target.value})}
-                    />
-                  ) : (
-                    student.Name
-                  )}
-                </td>
-                <td>
-                  {editingId === student.id ? (
-                    <input 
-                      className="edit-input"
-                      value={editData.Section}
-                      onChange={(e) => setEditData({...editData, Section: e.target.value})}
-                    />
-                  ) : (
-                    student.Section
-                  )}
-                </td>
-                <td>
-                  <span className={`status-pill ${student.TimeOut ? 'out' : 'in'}`}>
-                    {student.TimeOut ? 'OFF-CAMPUS' : 'PRESENT'}
-                  </span>
-                </td>
-                <td className="actions-cell">
-                  {editingId === student.id ? (
-                    <>
-                      <button className="save-btn" onClick={() => handleUpdate(student.id)}><Save size={18} /></button>
-                      <button className="cancel-btn" onClick={() => setEditingId(null)}><X size={18} /></button>
-                    </>
-                  ) : (
-                    <>
-                      <button className="edit-btn" onClick={() => {
-                        setEditingId(student.id);
-                        setEditData({ Name: student.Name, Section: student.Section });
-                      }}><Edit3 size={18} /></button>
-                      <button className="delete-btn" onClick={() => deleteOne(student.id)}><Trash2 size={18} /></button>
-                    </>
-                  )}
+            {filteredStudents.length === 0 ? (
+              <tr>
+                <td colSpan="4" style={{ textAlign: 'center', color: '#666', padding: '20px' }}>
+                  No student records found.
                 </td>
               </tr>
-            ))}
+            ) : (
+              filteredStudents.map((student) => (
+                <tr key={student.id}>
+                  <td className="id-cell">{student.id}</td>
+                  <td>
+                    {editingId === student.id ? (
+                      <input 
+                        className="edit-input"
+                        value={editData.name}
+                        onChange={(e) => setEditData({...editData, name: e.target.value})}
+                      />
+                    ) : (
+                      student.name
+                    )}
+                  </td>
+                  <td>
+                    {editingId === student.id ? (
+                      <input 
+                        className="edit-input"
+                        value={editData.section}
+                        onChange={(e) => setEditData({...editData, section: e.target.value})}
+                      />
+                    ) : (
+                      student.section
+                    )}
+                  </td>
+                  <td className="actions-cell">
+                    {editingId === student.id ? (
+                      <>
+                        <button className="save-btn" onClick={() => handleUpdate(student.id)}><Save size={18} /></button>
+                        <button className="cancel-btn" onClick={() => setEditingId(null)}><X size={18} /></button>
+                      </>
+                    ) : (
+                      <>
+                        <button className="edit-btn" onClick={() => {
+                          setEditingId(student.id);
+                          setEditData({ name: student.name || '', section: student.section || '' });
+                        }}><Edit3 size={18} /></button>
+                        <button className="delete-btn" onClick={() => deleteOne(student.id)}><Trash2 size={18} /></button>
+                      </>
+                    )}
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>

@@ -1,0 +1,238 @@
+.subjects-page {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  min-height: 100vh;
+  background-color: #0d1117; /* Haom sa dark theme, usba base sa imong theme color */
+  color: #f0f6fc;
+}
+
+/* HEADER STYLE */
+.subjects-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.subjects-header .title-section {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.subjects-header h2 {
+  font-size: 1.75rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+/* SEARCH BAR */
+.subjects-header .search-bar {
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+  gap: 0.5rem;
+  min-width: 300px;
+  transition: border-color 0.2s;
+}
+
+.subjects-header .search-bar:focus-within {
+  border-color: #38bdf8; /* sky-blue effect */
+}
+
+.subjects-header .search-bar input {
+  background: transparent;
+  border: none;
+  color: #fff;
+  outline: none;
+  width: 100%;
+  font-size: 0.9rem;
+}
+
+/* FORM LAYOUT */
+.form-container {
+  background: rgba(255, 255, 255, 0.03);
+  padding: 1.5rem;
+  border-radius: 12px;
+}
+
+.form-container h3 {
+  margin-top: 0;
+  margin-bottom: 1.25rem;
+  font-size: 1.2rem;
+  font-weight: 500;
+  color: #38bdf8;
+}
+
+.subject-form {
+  display: flex;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  align-items: flex-end;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex: 1;
+  min-width: 220px;
+}
+
+.input-group label {
+  font-size: 0.85rem;
+  color: #8b949e;
+  font-weight: 500;
+}
+
+.input-group input,
+.input-group select,
+.edit-input {
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 6px;
+  padding: 0.6rem;
+  color: #fff;
+  font-size: 0.9rem;
+  outline: none;
+  width: 100%;
+  box-sizing: border-box;
+  transition: all 0.2s;
+}
+
+.input-group select option {
+  background-color: #161b22;
+  color: #fff;
+}
+
+.input-group input:focus,
+.input-group select:focus,
+.edit-input:focus {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.15);
+}
+
+/* BUTTONS */
+.add-btn {
+  background: #38bdf8;
+  color: #0d1117;
+  border: none;
+  border-radius: 6px;
+  padding: 0.65rem 1.25rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 40px;
+  font-size: 0.9rem;
+  transition: background 0.2s;
+}
+
+.add-btn:hover {
+  background: #0ea5e9;
+}
+
+/* TABLE STYLING */
+.table-container {
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 12px;
+  overflow-x: auto;
+}
+
+.subjects-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.95rem;
+}
+
+.subjects-table th,
+.subjects-table td {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.subjects-table th {
+  background: rgba(255, 255, 255, 0.04);
+  color: #8b949e;
+  font-weight: 500;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.subjects-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.01);
+}
+
+.code-cell {
+  font-family: 'Courier New', Courier, monospace;
+  font-weight: bold;
+  color: #eab308; /* yellow accent for codes */
+  width: 15%;
+}
+
+.uppercase {
+  text-transform: uppercase;
+}
+
+/* BADGES & UTILITIES */
+.dept-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: rgba(56, 189, 248, 0.1);
+  color: #38bdf8;
+  padding: 0.25rem 0.6rem;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+/* ACTION BUTTONS inside TABLE */
+.actions-cell {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-start;
+}
+
+.actions-cell button {
+  border: none;
+  background: transparent;
+  padding: 0.4rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.edit-btn { color: #8b949e; }
+.edit-btn:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+
+.delete-btn { color: #f85149; }
+.delete-btn:hover { background: rgba(248, 81, 73, 0.1); }
+
+.save-btn { color: #2ea44f; }
+.save-btn:hover { background: rgba(46, 164, 79, 0.15); }
+
+.cancel-btn { color: #8b949e; }
+.cancel-btn:hover { background: rgba(255, 255, 255, 0.08); }
+
+/* BORDERS AND UTILITIES BASED ON YOUR APP STYLE */
+.sky-text {
+  color: #38bdf8;
+}
+
+.sky-border {
+  border: 1px solid rgba(56, 189, 248, 0.15);
+}
